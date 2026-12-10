@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -11,7 +12,7 @@ from typing import List, Optional
 from urllib import error, request as urlrequest
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel
 
 DB_PATH = "sattvikvows.db"
@@ -596,7 +597,6 @@ def create_razorpay_order(req: CreateOrderRequest):
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    import base64
     token = base64.b64encode(f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode()).decode()
     req_obj.add_header("Authorization", f"Basic {token}")
 
@@ -667,6 +667,29 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: Optional[str]
     return {"status": "ignored"}
 
 
+@app.get("/googledc04795a8086f1b9.html", response_class=PlainTextResponse)
+def google_site_verification():
+    return "google-site-verification: googledc04795a8086f1b9.html"
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots_txt():
+    return "User-agent: *\nAllow: /\nSitemap: https://sattvikvows.onrender.com/sitemap.xml\n"
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://sattvikvows.onrender.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return Response(content=xml, media_type="application/xml")
+
+
 @app.get("/", response_class=HTMLResponse)
 def user_app_ui():
     return """<!DOCTYPE html>
@@ -675,6 +698,7 @@ def user_app_ui():
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SattvikVows — Verified Values. Pure Bonds.</title>
+  <meta name="description" content="SattvikVows — Verified Sattvik, Jain, and Pure Vegetarian matrimony platform with mandatory live Video KYC and Sanskar compatibility matching." />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     * { box-sizing: border-box; }
